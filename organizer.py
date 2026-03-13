@@ -14,9 +14,7 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 
-# ──────────────────────────────────────────────
 #  CONFIGURATION
-# ──────────────────────────────────────────────
 
 FILE_TYPE_MAP = {
     "Images"     : [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".svg", ".webp"],
@@ -29,9 +27,7 @@ FILE_TYPE_MAP = {
     "Others"     : []   # catch-all
 }
 
-# ──────────────────────────────────────────────
 #  LOGGING SETUP
-# ──────────────────────────────────────────────
 
 def setup_logger(log_dir: Path) -> logging.Logger:
     """Creates a logger that writes to both console and a log file."""
@@ -53,13 +49,12 @@ def setup_logger(log_dir: Path) -> logging.Logger:
     fh.setFormatter(fmt)
     logger.addHandler(fh)
 
-    logger.info(f"Log file created → {log_file}")
+    logger.info(f"Log file created -> {log_file}")
     return logger
 
 
-# ──────────────────────────────────────────────
 #  CORE FUNCTIONS
-# ──────────────────────────────────────────────
+
 
 def get_file_category(extension: str) -> str:
     """Returns the category folder name for a given file extension."""
@@ -84,15 +79,15 @@ def move_file(src: Path, dest_folder: Path, logger: logging.Logger, dry_run: boo
         dest = dest_folder / f"{src.stem}_{timestamp}{src.suffix}"
 
     if dry_run:
-        logger.info(f"[DRY RUN] Would move: {src.name}  →  {dest_folder.name}/")
+        logger.info(f"[DRY RUN] Would move: {src.name}  ->  {dest_folder.name}/")
     else:
         shutil.move(str(src), str(dest))
-        logger.info(f"Moved: {src.name}  →  {dest_folder.name}/")
+        logger.info(f"Moved: {src.name}  ->  {dest_folder.name}/")
 
 
 def organize_by_type(source: Path, output: Path, logger: logging.Logger, dry_run: bool):
     """Sorts files into subfolders based on their file type/extension."""
-    logger.info("── Mode: SORT BY TYPE ──")
+    logger.info("-- Mode: SORT BY TYPE --")
     files = [f for f in source.iterdir() if f.is_file()]
 
     if not files:
@@ -106,14 +101,14 @@ def organize_by_type(source: Path, output: Path, logger: logging.Logger, dry_run
         move_file(file, dest_folder, logger, dry_run)
         counts[category] = counts.get(category, 0) + 1
 
-    logger.info("── Summary ──")
+    logger.info("-- Summary --")
     for cat, count in counts.items():
         logger.info(f"  {cat}: {count} file(s)")
 
 
 def organize_by_date(source: Path, output: Path, logger: logging.Logger, dry_run: bool):
     """Sorts files into subfolders like YYYY/Month based on their last modified date."""
-    logger.info("── Mode: SORT BY DATE ──")
+    logger.info("-- Mode: SORT BY DATE --")
     files = [f for f in source.iterdir() if f.is_file()]
 
     if not files:
@@ -133,7 +128,7 @@ def organize_by_keyword(source: Path, output: Path, keywords: list, logger: logg
     Sorts files into subfolders named after matching keywords found in the filename.
     Files that don't match any keyword go into 'Unmatched'.
     """
-    logger.info(f"── Mode: SORT BY KEYWORD  |  Keywords: {keywords} ──")
+    logger.info(f"-- Mode: SORT BY KEYWORD  |  Keywords: {keywords} --")
     files = [f for f in source.iterdir() if f.is_file()]
 
     if not files:
@@ -153,31 +148,29 @@ def organize_by_keyword(source: Path, output: Path, keywords: list, logger: logg
             move_file(file, dest_folder, logger, dry_run)
 
 
-# ──────────────────────────────────────────────
-#  REPORT GENERATOR
-# ──────────────────────────────────────────────
+#  REPORT GENERATOR____________________________
+
 
 def generate_report(output: Path, logger: logging.Logger):
     """Prints a final summary of the output directory structure."""
-    logger.info("\n── Final Folder Structure ──")
+    logger.info("\n-- Final Folder Structure --")
     for folder in sorted(output.iterdir()):
         if folder.is_dir():
             count = len(list(folder.rglob("*.*")))
-            logger.info(f"  📁 {folder.name}/  ({count} file(s))")
+            logger.info(f"  [DIR] {folder.name}/  ({count} file(s))")
 
 
-# ──────────────────────────────────────────────
-#  CLI ARGUMENT PARSER
-# ──────────────────────────────────────────────
+#  CLI ARGUMENT PARSER__________________________
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="📁 File Organizer Bot — Auto-sort files by type, date, or keyword.",
+        description="File Organizer Bot - Auto-sort files by type, date, or keyword.",
         formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("source",  type=str, help="Path to the folder you want to organize")
     parser.add_argument("--mode",  type=str, choices=["type", "date", "keyword"], default="type",
-                        help="Sorting mode:\n  type    → Sort by file type (default)\n  date    → Sort by modified date\n  keyword → Sort by keyword in filename")
+                        help="Sorting mode:\n  type    -> Sort by file type (default)\n  date    -> Sort by modified date\n  keyword -> Sort by keyword in filename")
     parser.add_argument("--output", type=str, default=None,
                         help="Output folder path (default: 'Organized' inside source folder)")
     parser.add_argument("--keywords", nargs="+", default=["invoice", "report", "photo", "resume"],
@@ -187,16 +180,14 @@ def parse_args():
     return parser.parse_args()
 
 
-# ──────────────────────────────────────────────
-#  MAIN
-# ──────────────────────────────────────────────
+#  MAIN_________________________________________
 
 def main():
     args = parse_args()
 
     source = Path(args.source).resolve()
     if not source.exists() or not source.is_dir():
-        print(f"❌ Error: Source folder '{source}' does not exist.")
+        print(f"[ERROR] Source folder '{source}' does not exist.")
         return
 
     output  = Path(args.output).resolve() if args.output else source / "Organized"
@@ -204,12 +195,12 @@ def main():
     logger  = setup_logger(log_dir)
 
     logger.info("=" * 50)
-    logger.info("  FILE ORGANIZER BOT  🤖")
+    logger.info("  FILE ORGANIZER BOT")
     logger.info("=" * 50)
     logger.info(f"Source  : {source}")
     logger.info(f"Output  : {output}")
     logger.info(f"Mode    : {args.mode.upper()}")
-    logger.info(f"Dry Run : {'YES — no files will be moved' if args.dry_run else 'NO'}")
+    logger.info(f"Dry Run : {'YES - no files will be moved' if args.dry_run else 'NO'}")
     logger.info("=" * 50)
 
     if args.mode == "type":
@@ -220,7 +211,7 @@ def main():
         organize_by_keyword(source, output, args.keywords, logger, args.dry_run)
 
     generate_report(output, logger)
-    logger.info("✅ Done! Files organized successfully.")
+    logger.info("[OK] Done! Files organized successfully.")
 
 
 if __name__ == "__main__":

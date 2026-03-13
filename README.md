@@ -96,5 +96,5 @@ In corporate IT environments (like Nestlé), shared drives often accumulate thou
 
 ## 👤 Author
 
-**[Your Name]** — 2nd Year B.Tech CSE Student, Quantum University  
-GitHub: [your-github] | Email: [your-email]
+**ADITYA GOND** — 2nd Year B.Tech CSE Student, Quantum University  
+GitHub: (https://github.com/adi-i-cracks) | Email: adityagond40020@gmail.com
